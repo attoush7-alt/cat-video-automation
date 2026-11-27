@@ -1,0 +1,69 @@
+name: Create Cat Story Video
+
+on:
+  workflow_dispatch:
+    inputs:
+      language:
+        description: Video language
+        required: true
+        type: choice
+        options:
+          - Arabic
+          - English
+        default: Arabic
+
+      topic:
+        description: Story idea (optional)
+        required: false
+        type: string
+        default: ""
+
+      voice:
+        description: Voice style
+        required: true
+        type: choice
+        options:
+          - auto
+          - female
+          - male
+        default: auto
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-noto-core fonts-dejavu-core
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Generate cat video
+        env:
+          VIDEO_LANGUAGE: ${{ inputs.language }}
+          STORY_TOPIC: ${{ inputs.topic }}
+          VOICE_STYLE: ${{ inputs.voice }}
+        run: python app.py
+
+      - name: Upload video
+        uses: actions/upload-artifact@v4
+        with:
+          name: cat-story-video
+          path: output/cat-story.mp4
+          if-no-files-found: error
+          retention-days: 7
