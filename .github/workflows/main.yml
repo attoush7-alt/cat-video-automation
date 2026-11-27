@@ -13,7 +13,7 @@ on:
         default: Arabic
 
       topic:
-        description: Story idea (optional)
+        description: Story idea
         required: false
         type: string
         default: ""
@@ -23,10 +23,9 @@ on:
         required: true
         type: choice
         options:
-          - auto
-          - female
           - male
-        default: auto
+          - female
+        default: female
 
 permissions:
   contents: read
@@ -34,26 +33,26 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
 
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install FFmpeg
+      - name: Install tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg fonts-noto-core fonts-dejavu-core
+          sudo apt-get install -y ffmpeg espeak-ng fonts-noto-core fonts-dejavu-core
 
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
-      - name: Install dependencies
+      - name: Install Python dependencies
         run: pip install -r requirements.txt
 
-      - name: Generate cat video
+      - name: Build video
         env:
           VIDEO_LANGUAGE: ${{ inputs.language }}
           STORY_TOPIC: ${{ inputs.topic }}
